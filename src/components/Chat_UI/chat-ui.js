@@ -36,12 +36,22 @@ const getUserId = () => {
 };
 
 const ChatUI = ({ chat }) => {
-  const [messages, setMessages] = useState(chat || []);
+  // Several players can share this tab (e.g. a live demo): each has its own id,
+  // and the backend keeps a separate game for each id.
+  const [players, setPlayers] = useState(() => [getUserId()]);
+  const [userId, setUserId] = useState(players[0]);
+  const [chats, setChats] = useState(() => ({ [players[0]]: chat || [] }));
+  const messages = chats[userId];
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
-  // Lazy initializer so the id exists on the very first render.
-  const [userId] = useState(getUserId);
   const chatBodyRef = useRef(null);
+
+  const addPlayer = () => {
+    const id = `demo_player_${players.length + 1}_${Date.now()}`;
+    setPlayers((prev) => [...prev, id]);
+    setChats((prev) => ({ ...prev, [id]: [] }));
+    setUserId(id);
+  };
 
   useEffect(() => {
     if (chatBodyRef.current) {
@@ -53,16 +63,19 @@ const ChatUI = ({ chat }) => {
     const text = input.trim();
     if (!text || sending) return;
 
-    setMessages((prevMessages) => [
-      ...prevMessages,
-      { text, sender: 'user', timestamp: new Date().toLocaleTimeString() },
-    ]);
+    // Remember who sent this, so the reply lands in their chat even if the
+    // player is switched while waiting.
+    const id = userId;
+    const addMessages = (newMessages) =>
+      setChats((prev) => ({ ...prev, [id]: [...(prev[id] || []), ...newMessages] }));
+
+    addMessages([{ text, sender: 'user', timestamp: new Date().toLocaleTimeString() }]);
     setInput('');
     setSending(true);
 
     try {
       const response = await axiosInstance.get('/chat', {
-        params: { message: text, user_id: userId },
+        params: { message: text, user_id: id },
       });
 
       if (response.data && response.data.response != null) {
@@ -70,10 +83,7 @@ const ChatUI = ({ chat }) => {
         // give each string its own bubble.
         const replies = [].concat(response.data.response);
         const timestamp = new Date().toLocaleTimeString();
-        setMessages((prevMessages) => [
-          ...prevMessages,
-          ...replies.map((reply) => ({ text: reply, sender: 'ai', timestamp })),
-        ]);
+        addMessages(replies.map((reply) => ({ text: reply, sender: 'ai', timestamp })));
       } else {
         toast.error("Failed to get a response.");
       }
@@ -92,6 +102,14 @@ const ChatUI = ({ chat }) => {
           <LogoContainer>
             <img src={iriLogo} alt="IRI Logo" />
             <h3>Chat Interface</h3>
+            <div>
+              <select value={userId} onChange={(e) => setUserId(e.target.value)}>
+                {players.map((id, i) => (
+                  <option key={id} value={id}>Player {i + 1}</option>
+                ))}
+              </select>
+              <button onClick={addPlayer}>+ New player</button>
+            </div>
             <img src={columbiaLogo} alt="Columbia Logo" />
           </LogoContainer>
           <ChatBody ref={chatBodyRef}>
