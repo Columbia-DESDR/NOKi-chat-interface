@@ -2,6 +2,7 @@
   "name": "chat-interface",
   "version": "0.1.0",
   "homepage": "https://Columbia-DESDR.github.io/NOKi-chat-interface",
+  "proxy": "https://fist-noki.iri.columbia.edu",
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.13.3",
@@ -19,11 +20,12 @@
   },
   "scripts": {
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "postbuild": "cp build/index.html build/404.html",
+    "deploy": "gh-pages -d build"
   },
   "eslintConfig": {
     "extends": [
@@ -45,5 +47,10 @@
   },
   "devDependencies": {
     "gh-pages": "^6.2.0"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^axios$": "axios/dist/node/axios.cjs"
+    }
   }
 }
