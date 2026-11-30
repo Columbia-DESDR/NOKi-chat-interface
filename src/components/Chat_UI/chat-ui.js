@@ -35,9 +35,10 @@ const getUserId = () => {
   }
 };
 
-const ChatUI = ({ chat }) => {
-  // Several players can share this tab (e.g. a live demo): each has its own id,
-  // and the backend keeps a separate game for each id.
+const ChatUI = ({ chat, multiplayer = false }) => {
+  // With `multiplayer` (the /chat/multiplayer route), several players can share
+  // this tab (e.g. a live demo): each has its own id, and the backend keeps a
+  // separate game for each id. Plain /chat is always a single player.
   const [players, setPlayers] = useState(() => [getUserId()]);
   const [userId, setUserId] = useState(players[0]);
   const [chats, setChats] = useState(() => ({ [players[0]]: chat || [] }));
@@ -102,14 +103,16 @@ const ChatUI = ({ chat }) => {
           <LogoContainer>
             <img src={iriLogo} alt="IRI Logo" />
             <h3>Chat Interface</h3>
-            <div>
-              <select value={userId} onChange={(e) => setUserId(e.target.value)}>
-                {players.map((id, i) => (
-                  <option key={id} value={id}>Player {i + 1}</option>
-                ))}
-              </select>
-              <button onClick={addPlayer}>+ New player</button>
-            </div>
+            {multiplayer && (
+              <div>
+                <select value={userId} onChange={(e) => setUserId(e.target.value)}>
+                  {players.map((id, i) => (
+                    <option key={id} value={id}>Player {i + 1}</option>
+                  ))}
+                </select>
+                <button onClick={addPlayer}>+ New player</button>
+              </div>
+            )}
             <img src={columbiaLogo} alt="Columbia Logo" />
           </LogoContainer>
           <ChatBody ref={chatBodyRef}>

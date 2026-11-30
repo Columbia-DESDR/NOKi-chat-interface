@@ -9,6 +9,8 @@ const App = () => {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/chat" element={<ChatUI />} />
+        {/* Same chat, plus the player picker for several players in one tab. */}
+        <Route path="/chat/multiplayer" element={<ChatUI key="multiplayer" multiplayer />} />
         <Route path="/session" element={<Session />} />
 
       </Routes>
